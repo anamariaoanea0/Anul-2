@@ -1,5 +1,6 @@
 package factory;
 
+import domain.FriendRequest;
 import domain.Friendship;
 import domain.Tuple;
 import domain.User;
@@ -153,5 +154,39 @@ public class RepositoryFactory {
         } catch (NumberFormatException e) {
             throw new RepositoryException("Invalid page.size value in config.properties: " + pageSizeStr, e);
         }
+    }
+
+    /**
+     * Creates a FriendRequest repository based on the configured repository type.
+     *
+     * @param validator the Validator used to validate FriendRequest entities
+     * @return a Repository implementation for managing friend requests
+     * @throws RepositoryException if the required configuration properties are missing or the repository type is unsupported
+     */
+    public Repository<Long, FriendRequest> createFriendRequestRepository(Validator<FriendRequest> validator) {
+        RepositoryType type = getRepositoryType();
+
+        Map<RepositoryType, Function<Validator<FriendRequest>, Repository<Long, FriendRequest>>> repositoryFunctionMap = Map.of(
+                RepositoryType.MEMORY, InMemoryRepository::new,
+                RepositoryType.FILE, val -> {
+                    throw new RepositoryException("File repository is not supported for friend requests. Please set repository.type=DATABASE");
+                },
+                RepositoryType.DATABASE, val -> {
+                    String url = properties.getProperty("db.url");
+                    String user = properties.getProperty("db.user");
+                    String password = properties.getProperty("db.password");
+
+                    if (url == null || url.isBlank() || user == null || user.isBlank() || password == null || password.isBlank()) {
+                        throw new RepositoryException("Database configuration properties (url, user, password) are missing!");
+                    }
+                    return new FriendRequestDbRepository(val, url, user, password);
+                }
+        );
+
+        Function<Validator<FriendRequest>, Repository<Long, FriendRequest>> factoryFunction = repositoryFunctionMap.get(type);
+        if (factoryFunction == null) {
+            throw new RepositoryException("Unknown repository type: " + type);
+        }
+        return factoryFunction.apply(validator);
     }
 }

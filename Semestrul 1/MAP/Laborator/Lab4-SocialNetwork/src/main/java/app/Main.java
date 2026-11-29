@@ -1,3 +1,5 @@
+package app;
+
 import domain.Friendship;
 import domain.User;
 import factory.RepositoryFactory;

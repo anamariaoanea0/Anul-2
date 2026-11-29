@@ -260,4 +260,42 @@ public class UserDbRepository implements PagingRepository<Long, User>{
             throw new RepositoryException("Error retrieving users page from the database", e);
         }
     }
+
+    /**
+     * Updates an existing User entity in the database.
+     *
+     * @param u the User entity with updated data, must not be null
+     * @return an empty Optional if the user was updated successfully, or an Optional containing the user if no user with the given ID exists
+     * @throws IllegalArgumentException if the provided user is null
+     * @throws validator.ValidationException if the user fails validation checks
+     * @throws RepositoryException if a database access error occurs
+     */
+    @Override
+    public Optional<User> update(User u) {
+        if (u == null) {
+            throw new IllegalArgumentException("The user cannot be null!");
+        }
+        validator.validate(u);
+
+        if (u.getId() == null || findOne(u.getId()).isEmpty()) {
+            return Optional.of(u);
+        }
+
+        String sql = "UPDATE users SET first_name = ?, last_name = ?, age = ? WHERE id = ?";
+
+        try (Connection connection = DriverManager.getConnection(url, user, password);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, u.getFirstName());
+            statement.setString(2, u.getLastName());
+            statement.setInt(3, u.getAge());
+            statement.setLong(4, u.getId());
+
+            statement.executeUpdate();
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            throw new RepositoryException("Error updating user with ID: " + u.getId(), e);
+        }
+    }
 }

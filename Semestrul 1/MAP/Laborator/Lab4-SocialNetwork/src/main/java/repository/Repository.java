@@ -1,6 +1,7 @@
 package repository;
 
 import domain.Entity;
+import validator.RepositoryException;
 import validator.ValidationException;
 
 import java.util.List;
@@ -44,6 +45,18 @@ public interface Repository<ID, E extends Entity<ID>> {
      * @throws IllegalArgumentException if the given id is null.
      */
     Optional<E> delete(ID id);
+
+    /**
+     * Updates an existing entity.
+     *
+     * @param entity the entity with updated fields, must not be null
+     * @return an empty Optional if the entity was updated, or an Optional containing the entity if it does not exist
+     * @throws ValidationException if the entity is not valid
+     * @throws IllegalArgumentException if the given entity is null
+     */
+    default Optional<E> update(E entity) {
+        throw new RepositoryException("Update operation is not supported!");
+    }
 
     default List<E> findAll(Predicate<E> filter) {
         if (filter == null) {

@@ -1,6 +1,5 @@
 package ui;
 
-import domain.Friendship;
 import domain.User;
 import service.CommunityService;
 import service.FriendshipService;
