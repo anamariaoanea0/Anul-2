@@ -5,6 +5,9 @@ import domain.Tuple;
 import domain.User;
 import repository.PagingRepository;
 import repository.Repository;
+import util.observer.NetworkChangeEvent;
+import util.observer.Observable;
+import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 import validator.ServiceException;
@@ -19,9 +22,10 @@ import java.util.stream.StreamSupport;
 /**
  * Service class for managing the social network logic for User entity.
  */
-public class UserService {
+public class UserService implements Observable<NetworkChangeEvent> {
     private final Repository<Long, User> userRepo;
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepo;
+    private final List<Observer<NetworkChangeEvent>> observers = new ArrayList<>();
 
     public UserService(Repository<Long, User> userRepo, Repository<Tuple<Long, Long>, Friendship> friendshipRepo) {
         this.userRepo = userRepo;
@@ -35,17 +39,38 @@ public class UserService {
      * @param firstName the first name of the user
      * @param lastName  the last name of the user
      * @param age       the age of the user
+     * @return the newly created User entity
      * @throws ValidationException if the user data is invalid
      */
-    public void addUser(String firstName, String lastName, int age) {
+    public User addUser(String firstName, String lastName, int age) {
         User newUser = new User(null, firstName, lastName, age);
         Optional<User> result = userRepo.save(newUser);
         if (result.isPresent()) {
             throw new ServiceException("A user with this ID already exists!");
         }
-        else{
-            System.out.println("User saved successfully! The assigned ID is: " + newUser.getId());
+        notifyObservers(new NetworkChangeEvent());
+        return newUser;
+    }
+
+    /**
+     * Updates an existing user's details.
+     *
+     * @param id the ID of the user to update
+     * @param firstName the new first name
+     * @param lastName the new last name
+     * @param age the new age
+     * @return the updated User entity
+     * @throws ValidationException if the updated user data is invalid
+     * @throws ServiceException if no user with the given ID exists
+     */
+    public User updateUser(Long id, String firstName, String lastName, int age) {
+        User updatedUser = new User(id, firstName, lastName, age);
+        Optional<User> result = userRepo.update(updatedUser);
+        if (result.isPresent()) {
+            throw new ServiceException("User with ID " + id + " does not exist!");
         }
+        notifyObservers(new NetworkChangeEvent());
+        return updatedUser;
     }
 
     /**
@@ -67,8 +92,11 @@ public class UserService {
 
         friendshipsToDelete.forEach(friendshipRepo::delete);
 
-        return userRepo.delete(id).orElse(userToDelete);
+        User deleted = userRepo.delete(id).orElse(userToDelete);
+        notifyObservers(new NetworkChangeEvent());
+        return deleted;
     }
+
     /**
      * Retrieves all users from the network.
      *
@@ -103,5 +131,20 @@ public class UserService {
             return pagingRepo.findAllOnPage(new Pageable(pageNumber, pageSize));
         }
         throw new ServiceException("Pagination is only supported for DATABASE repository!");
+    }
+
+    @Override
+    public void addObserver(Observer<NetworkChangeEvent> observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer<NetworkChangeEvent> observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(NetworkChangeEvent event) {
+        observers.forEach(observer -> observer.update(event));
     }
 }

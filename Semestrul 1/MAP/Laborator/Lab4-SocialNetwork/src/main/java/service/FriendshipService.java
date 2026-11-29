@@ -5,18 +5,24 @@ import domain.Tuple;
 import domain.User;
 import repository.FriendshipDbRepository;
 import repository.Repository;
+import util.observer.NetworkChangeEvent;
+import util.observer.Observable;
+import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 import validator.ServiceException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Service class for managing the social network logic for Friendship entity.
  */
-public class FriendshipService {
+public class FriendshipService implements Observable<NetworkChangeEvent> {
     private final Repository<Long, User> userRepo;
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepo;
+    private final List<Observer<NetworkChangeEvent>> observers = new ArrayList<>();
 
     public FriendshipService(Repository<Long, User> userRepo, Repository<Tuple<Long, Long>, Friendship> friendshipRepo) {
         this.userRepo = userRepo;
@@ -43,6 +49,7 @@ public class FriendshipService {
         if (result.isPresent()) {
             throw new ServiceException("This friendship already exists!");
         }
+        notifyObservers(new NetworkChangeEvent());
     }
 
     /**
@@ -54,7 +61,8 @@ public class FriendshipService {
      */
     public void removeFriendship(Long id1, Long id2) {
         Tuple<Long, Long> id = new Tuple<>(Math.min(id1, id2), Math.max(id1, id2));
-        friendshipRepo.delete(id).orElseThrow(() -> new ServiceException("Friendship does not exist"));
+        friendshipRepo.delete(id).orElseThrow(() -> new ServiceException("Friendship does not exist!"));
+        notifyObservers(new NetworkChangeEvent());
     }
 
     /**
@@ -87,6 +95,21 @@ public class FriendshipService {
             return dbRepo.findFriendsOnPage(userId, new Pageable(pageNumber, pageSize));
         }
         throw new ServiceException("Pagination is only supported for DATABASE repository!");
+    }
+
+    @Override
+    public void addObserver(Observer<NetworkChangeEvent> observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer<NetworkChangeEvent> observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(NetworkChangeEvent event) {
+        observers.forEach(observer -> observer.update(event));
     }
 
 }

@@ -15,4 +15,5 @@ module socialNetwork {
     exports validator;
     exports factory;
     exports util.paging;
+    exports util.observer;
 }
