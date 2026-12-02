@@ -1,0 +1,46 @@
+.root {
+    -fx-font-family: "Segoe UI", system-ui, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f6f9;
+}
+
+.button {
+    -fx-background-color: #2b579a;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 6px 14px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #1e3f73;
+}
+
+.button:disabled {
+    -fx-background-color: #b0bec5;
+    -fx-opacity: 0.7;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d0d7de;
+    -fx-border-radius: 5px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #e9eef5;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2937;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #e9eef5;
+}
+
+.dialog-pane {
+    -fx-background-color: #f4f6f9;
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+
+<BorderPane prefHeight="620.0" prefWidth="1120.0" stylesheets="@../style.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.MainController">
+    <padding>
+        <Insets bottom="15.0" left="18.0" right="18.0" top="15.0"/>
+    </padding>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15.0">
+            <padding>
+                <Insets bottom="12.0"/>
+            </padding>
+            <Label style="-fx-font-size: 20px; -fx-font-weight: bold;" text="Social Network Manager"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="selectedUserLabel" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2b579a;"
+                   text="Selected user: None (select a user from the table)"/>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.48">
+            <fx:include fx:id="usersPane" source="users-pane.fxml"/>
+
+            <TabPane fx:id="detailsTabPane" disable="true" tabClosingPolicy="UNAVAILABLE">
+                <Tab text="Friends">
+                    <fx:include fx:id="friendsTab" source="friends-tab.fxml"/>
+                </Tab>
+                <Tab text="Friend Requests">
+                    <fx:include fx:id="requestsTab" source="requests-tab.fxml"/>
+                </Tab>
+            </TabPane>
+        </SplitPane>
+    </center>
+</BorderPane>

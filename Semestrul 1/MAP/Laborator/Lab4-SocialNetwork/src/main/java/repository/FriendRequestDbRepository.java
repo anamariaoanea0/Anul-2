@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * PostgreSQL database repository implementation for managing FriendRequest entities.
+ */
 public class FriendRequestDbRepository implements Repository<Long, FriendRequest> {
     private final Validator<FriendRequest> validator;
     private final String url;
@@ -32,6 +35,13 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         this.password = password;
     }
 
+    /**
+     * Extracts a FriendRequest entity from the current row of a ResultSet.
+     *
+     * @param resultSet the ResultSet positioned at a valid row
+     * @return the constructed FriendRequest entity
+     * @throws SQLException if a database access error occurs while reading columns
+     */
     private FriendRequest extractEntity(ResultSet resultSet) throws SQLException {
         Long id = resultSet.getLong("id");
         Long fromId = resultSet.getLong("from_id");
@@ -41,6 +51,14 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         return new FriendRequest(id, fromId, toId, status, date);
     }
 
+    /**
+     * Finds a friend request by its unique identifier.
+     *
+     * @param id the ID of the friend request to find
+     * @return an Optional containing the found FriendRequest, or Optional.empty() if not found
+     * @throws IllegalArgumentException if id is null
+     * @throws RepositoryException if a database error occurs during the query
+     */
     @Override
     public Optional<FriendRequest> findOne(Long id) {
         if (id == null) {
@@ -66,6 +84,12 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         return Optional.empty();
     }
 
+    /**
+     * Retrieves all friend requests from the database, ordered by ID.
+     *
+     * @return an Iterable containing all stored FriendRequest entities
+     * @throws RepositoryException if a database error occurs while retrieving the records
+     */
     @Override
     public Iterable<FriendRequest> findAll() {
         List<FriendRequest> requests = new ArrayList<>();
@@ -85,6 +109,14 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         return requests;
     }
 
+    /**
+     * Validates and persists a new friend request into the database, assigning its generated ID.
+     *
+     * @param entity the FriendRequest entity to save
+     * @return Optional.empty() if the entity was successfully saved, or an Optional containing the entity if it already exists
+     * @throws IllegalArgumentException if entity is null
+     * @throws RepositoryException if a database error occurs during insertion
+     */
     @Override
     public Optional<FriendRequest> save(FriendRequest entity) {
         if (entity == null) {
@@ -119,6 +151,14 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         return Optional.of(entity);
     }
 
+    /**
+     * Validates and updates the status of an existing friend request in the database.
+     *
+     * @param entity the FriendRequest entity with updated fields
+     * @return Optional.empty() if the update succeeded, or an Optional containing the entity if its ID is null or does not exist
+     * @throws IllegalArgumentException if entity is null
+     * @throws RepositoryException if a database error occurs during the update
+     */
     @Override
     public Optional<FriendRequest> update(FriendRequest entity) {
         if (entity == null) {
@@ -146,6 +186,14 @@ public class FriendRequestDbRepository implements Repository<Long, FriendRequest
         }
     }
 
+    /**
+     * Deletes a friend request with the specified ID from the database.
+     *
+     * @param id the ID of the friend request to delete
+     * @return an Optional containing the deleted FriendRequest if it existed, or Optional.empty() if no matching record was found
+     * @throws IllegalArgumentException if id is null
+     * @throws RepositoryException if a database error occurs during deletion
+     */
     @Override
     public Optional<FriendRequest> delete(Long id) {
         if (id == null) {

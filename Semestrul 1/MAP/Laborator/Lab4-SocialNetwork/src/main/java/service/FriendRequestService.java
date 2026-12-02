@@ -131,16 +131,31 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Registers a new observer to receive notifications when network data changes.
+     *
+     * @param observer the observer to add
+     */
     @Override
     public void addObserver(Observer<NetworkChangeEvent> observer) {
         observers.add(observer);
     }
 
+    /**
+     * Unregisters an existing observer so it no longer receives notifications.
+     *
+     * @param observer the observer to remove
+     */
     @Override
     public void removeObserver(Observer<NetworkChangeEvent> observer) {
         observers.remove(observer);
     }
 
+    /**
+     * Notifies all registered observers about a network change event.
+     *
+     * @param event the event describing the change
+     */
     @Override
     public void notifyObservers(NetworkChangeEvent event) {
         observers.forEach(observer -> observer.update(event));
