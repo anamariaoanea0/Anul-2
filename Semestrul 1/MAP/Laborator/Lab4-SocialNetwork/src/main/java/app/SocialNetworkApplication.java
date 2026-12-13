@@ -14,6 +14,7 @@ import javafx.stage.Stage;
 import repository.Repository;
 import service.FriendRequestService;
 import service.FriendshipService;
+import service.RaportService;
 import service.UserService;
 import validator.FriendRequestValidator;
 import validator.FriendshipValidator;
@@ -51,6 +52,7 @@ public class SocialNetworkApplication extends Application {
             UserService userService = new UserService(userRepo, friendshipRepo);
             FriendshipService friendshipService = new FriendshipService(userRepo, friendshipRepo);
             FriendRequestService friendRequestService = new FriendRequestService(userRepo, friendshipRepo, requestRepo, friendshipService);
+            RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/main-view.fxml"));
             Scene scene = new Scene(loader.load());
@@ -61,7 +63,7 @@ public class SocialNetworkApplication extends Application {
             }
 
             MainController mainController = loader.getController();
-            mainController.setServices(userService, friendshipService, friendRequestService);
+            mainController.setServices(userService, friendshipService, friendRequestService, raportService);
 
             primaryStage.setTitle("Social Network");
             primaryStage.setScene(scene);

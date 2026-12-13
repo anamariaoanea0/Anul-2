@@ -1,6 +1,7 @@
 package controller;
 
 import domain.User;
+import factory.RepositoryFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -51,7 +52,7 @@ public class UsersController {
 
     private final ObservableList<User> usersModel = FXCollections.observableArrayList();
     private int currentPage = 0;
-    private final int pageSize = 5;
+    private final int pageSize = RepositoryFactory.getInstance().getPageSize();
     private boolean isRefreshing = false;
 
     /**

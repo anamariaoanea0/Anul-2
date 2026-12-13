@@ -39,6 +39,9 @@
                 <Tab text="Friend Requests">
                     <fx:include fx:id="requestsTab" source="requests-tab.fxml"/>
                 </Tab>
+                <Tab text="Reports">
+                    <fx:include fx:id="reportsTab" source="reports-tab.fxml"/>
+                </Tab>
             </TabPane>
         </SplitPane>
     </center>

@@ -1,6 +1,7 @@
 package controller;
 
 import domain.User;
+import factory.RepositoryFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -45,7 +46,7 @@ public class FriendsController {
 
     private final ObservableList<User> friendsModel = FXCollections.observableArrayList();
     private int currentPage = 0;
-    private final int pageSize = 5;
+    private final int pageSize = RepositoryFactory.getInstance().getPageSize();
 
     /**
      * Initializes the friends table columns and binds the observable list to the table view.

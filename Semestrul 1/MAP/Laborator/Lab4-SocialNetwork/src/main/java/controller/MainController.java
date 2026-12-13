@@ -6,6 +6,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TabPane;
 import service.FriendRequestService;
 import service.FriendshipService;
+import service.RaportService;
 import service.UserService;
 import util.observer.NetworkChangeEvent;
 import util.observer.Observer;
@@ -32,24 +33,30 @@ public class MainController implements Observer<NetworkChangeEvent> {
     @FXML
     private FriendRequestsController requestsTabController;
 
+    @FXML
+    private ReportsController reportsTabController;
+
     private UserService userService;
     private User activeUser;
 
     /**
      * Injects application services into sub-controllers and registers as a network observer.
      *
-     * @param userService service for user operations
-     * @param friendshipService service for friendship operations
+     * @param userService          service for user operations
+     * @param friendshipService    service for friendship operations
      * @param friendRequestService service for friend request operations
+     * @param raportService        service for generating user reports and statistics
      */
     public void setServices(UserService userService,
                             FriendshipService friendshipService,
-                            FriendRequestService friendRequestService) {
+                            FriendRequestService friendRequestService,
+                            RaportService raportService) {
         this.userService = userService;
 
         usersPaneController.setService(userService, this::handleUserSelected);
         friendsTabController.setService(friendshipService);
         requestsTabController.setServices(userService, friendRequestService);
+        reportsTabController.setService(raportService);
 
         userService.addObserver(this);
         friendshipService.addObserver(this);
@@ -79,6 +86,7 @@ public class MainController implements Observer<NetworkChangeEvent> {
         }
         friendsTabController.setActiveUser(activeUser);
         requestsTabController.setActiveUser(activeUser);
+        reportsTabController.setActiveUser(activeUser);
     }
 
     /**
