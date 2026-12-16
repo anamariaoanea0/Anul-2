@@ -75,9 +75,9 @@
                 </HBox>
                 <TableView fx:id="suggestionsTable" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="sugUserIdColumn" prefWidth="60.0" text="ID"/>
-                        <TableColumn fx:id="sugUserNameColumn" prefWidth="220.0" text="Suggested User"/>
-                        <TableColumn fx:id="sugMutualColumn" prefWidth="130.0" text="Mutual Friends"/>
+                        <TableColumn fx:id="suggestionsUserIdColumn" prefWidth="60.0" text="ID"/>
+                        <TableColumn fx:id="suggestionsUserNameColumn" prefWidth="220.0" text="Suggested User"/>
+                        <TableColumn fx:id="suggestionsMutualColumn" prefWidth="130.0" text="Mutual Friends"/>
                     </columns>
                     <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 </TableView>

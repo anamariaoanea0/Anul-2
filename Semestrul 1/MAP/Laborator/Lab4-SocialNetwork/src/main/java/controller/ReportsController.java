@@ -41,10 +41,11 @@ public class ReportsController {
 
     // R3
     @FXML private TableView<FriendSuggestion> suggestionsTable;
-    @FXML private TableColumn<FriendSuggestion, Long> sugUserIdColumn;
-    @FXML private TableColumn<FriendSuggestion, String> sugUserNameColumn;
-    @FXML private TableColumn<FriendSuggestion, Long> sugMutualColumn;
+    @FXML private TableColumn<FriendSuggestion, Long> suggestionsUserIdColumn;
+    @FXML private TableColumn<FriendSuggestion, String> suggestionsUserNameColumn;
+    @FXML private TableColumn<FriendSuggestion, Long> suggestionsMutualColumn;
 
+    
     // R4
     @FXML private PieChart requestsPieChart;
     @FXML private BarChart<String, Number> friendshipsBarChart;
@@ -67,10 +68,10 @@ public class ReportsController {
                 c.getValue().user().getFirstName() + " " + c.getValue().user().getLastName()));
         topFriendsCountColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().nrPrieteni()));
 
-        sugUserIdColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().user().getId()));
-        sugUserNameColumn.setCellValueFactory(c -> new SimpleStringProperty(
+        suggestionsUserIdColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().user().getId()));
+        suggestionsUserNameColumn.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().user().getFirstName() + " " + c.getValue().user().getLastName()));
-        sugMutualColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().mutualFriends()));
+        suggestionsMutualColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().mutualFriends()));
 
         topNSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 50, 5));
         fromDatePicker.setValue(LocalDate.now().minusMonths(1));
