@@ -6,25 +6,25 @@ import domain.Friendship;
 import domain.Tuple;
 import domain.User;
 import repository.Repository;
-import util.observer.NetworkChangeEvent;
+import util.observer.FriendRequestEvent;
 import util.observer.Observable;
 import util.observer.Observer;
 import validator.ServiceException;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 /**
  * Service class for managing friend requests and notifying observers on changes.
  */
-public class FriendRequestService implements Observable<NetworkChangeEvent> {
+public class FriendRequestService implements Observable<FriendRequestEvent> {
     private final Repository<Long, User> userRepo;
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepo;
     private final Repository<Long, FriendRequest> requestRepo;
     private final FriendshipService friendshipService;
-    private final List<Observer<NetworkChangeEvent>> observers = new ArrayList<>();
+    private final List<Observer<FriendRequestEvent>> observers = new CopyOnWriteArrayList<>();
 
     /**
      * Constructs a new FriendRequestService.
@@ -77,7 +77,7 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
 
         FriendRequest request = new FriendRequest(fromId, toId);
         requestRepo.save(request);
-        notifyObservers(new NetworkChangeEvent());
+        notifyObservers(new FriendRequestEvent(FriendRequestEvent.Type.SENT, request));
     }
 
     /**
@@ -112,7 +112,8 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
             friendshipService.addFriendship(request.getFrom(), request.getTo());
         }
 
-        notifyObservers(new NetworkChangeEvent());
+        FriendRequestEvent.Type eventType = accept ? FriendRequestEvent.Type.APPROVED : FriendRequestEvent.Type.REJECTED;
+        notifyObservers(new FriendRequestEvent(eventType, request));
     }
 
     /**
@@ -137,7 +138,7 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
      * @param observer the observer to add
      */
     @Override
-    public void addObserver(Observer<NetworkChangeEvent> observer) {
+    public void addObserver(Observer<FriendRequestEvent> observer) {
         observers.add(observer);
     }
 
@@ -147,7 +148,7 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
      * @param observer the observer to remove
      */
     @Override
-    public void removeObserver(Observer<NetworkChangeEvent> observer) {
+    public void removeObserver(Observer<FriendRequestEvent> observer) {
         observers.remove(observer);
     }
 
@@ -157,7 +158,7 @@ public class FriendRequestService implements Observable<NetworkChangeEvent> {
      * @param event the event describing the change
      */
     @Override
-    public void notifyObservers(NetworkChangeEvent event) {
+    public void notifyObservers(FriendRequestEvent event) {
         observers.forEach(observer -> observer.update(event));
     }
 }

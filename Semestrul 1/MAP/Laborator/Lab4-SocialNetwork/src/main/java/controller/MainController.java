@@ -42,15 +42,12 @@ public class MainController implements Observer<NetworkChangeEvent> {
     /**
      * Injects application services into sub-controllers and registers as a network observer.
      *
-     * @param userService          service for user operations
-     * @param friendshipService    service for friendship operations
+     * @param userService service for user operations
+     * @param friendshipService service for friendship operations
      * @param friendRequestService service for friend request operations
-     * @param raportService        service for generating user reports and statistics
+     * @param raportService service for generating user reports and statistics
      */
-    public void setServices(UserService userService,
-                            FriendshipService friendshipService,
-                            FriendRequestService friendRequestService,
-                            RaportService raportService) {
+    public void setServices(UserService userService, FriendshipService friendshipService, FriendRequestService friendRequestService, RaportService raportService) {
         this.userService = userService;
 
         usersPaneController.setService(userService, this::handleUserSelected);
@@ -60,7 +57,7 @@ public class MainController implements Observer<NetworkChangeEvent> {
 
         userService.addObserver(this);
         friendshipService.addObserver(this);
-        friendRequestService.addObserver(this);
+        friendRequestService.addObserver(event -> update(new NetworkChangeEvent()));
     }
 
     /**

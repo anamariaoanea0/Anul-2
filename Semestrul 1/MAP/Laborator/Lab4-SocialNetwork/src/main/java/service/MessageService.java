@@ -11,13 +11,19 @@ import validator.ServiceException;
 import java.util.ArrayList;
 import java.util.List;
 
+import util.observer.MessageEvent;
+import util.observer.Observable;
+import util.observer.Observer;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 /**
  * Service class for managing chat messages and enforcing messaging business rules.
  */
-public class MessageService {
+public class MessageService implements Observable<MessageEvent> {
     private final Repository<Long, User> userRepo;
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepo;
     private final Repository<Long, Message> messageRepo;
+    private final List<Observer<MessageEvent>> observers = new CopyOnWriteArrayList<>();
 
     /**
      * Constructs a new MessageService.
@@ -87,6 +93,9 @@ public class MessageService {
 
         Message message = new Message(sender, recipients, text.trim(), replyMessage);
         messageRepo.save(message);
+
+        notifyObservers(new MessageEvent(message));
+
         return message;
     }
 
@@ -104,4 +113,35 @@ public class MessageService {
         }
         throw new ServiceException("Conversation loading is only supported for DATABASE repository!");
     }
+
+    /**
+     * Registers a new observer to receive message notifications.
+     *
+     * @param observer the observer to add
+     */
+    @Override
+    public void addObserver(Observer<MessageEvent> observer) {
+        observers.add(observer);
+    }
+
+    /**
+     * Unregisters an existing observer so it no longer receives message notifications.
+     *
+     * @param observer the observer to remove
+     */
+    @Override
+    public void removeObserver(Observer<MessageEvent> observer) {
+        observers.remove(observer);
+    }
+
+    /**
+     * Notifies all registered observers about a new message event.
+     *
+     * @param event the MessageEvent describing the new message
+     */
+    @Override
+    public void notifyObservers(MessageEvent event) {
+        observers.forEach(observer -> observer.update(event));
+    }
+
 }
