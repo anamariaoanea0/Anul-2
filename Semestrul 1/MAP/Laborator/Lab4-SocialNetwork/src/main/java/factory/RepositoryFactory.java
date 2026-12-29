@@ -1,9 +1,6 @@
 package factory;
 
-import domain.FriendRequest;
-import domain.Friendship;
-import domain.Tuple;
-import domain.User;
+import domain.*;
 import repository.*;
 import validator.RepositoryException;
 import validator.Validator;
@@ -184,6 +181,40 @@ public class RepositoryFactory {
         );
 
         Function<Validator<FriendRequest>, Repository<Long, FriendRequest>> factoryFunction = repositoryFunctionMap.get(type);
+        if (factoryFunction == null) {
+            throw new RepositoryException("Unknown repository type: " + type);
+        }
+        return factoryFunction.apply(validator);
+    }
+
+    /**
+     * Creates a Message repository based on the configured repository type.
+     *
+     * @param validator the Validator used to validate Message entities
+     * @return a Repository implementation for managing messages
+     * @throws RepositoryException if the required configuration properties are missing or the repository type is unsupported
+     */
+    public Repository<Long, Message> createMessageRepository(Validator<Message> validator) {
+        RepositoryType type = getRepositoryType();
+
+        Map<RepositoryType, Function<Validator<Message>, Repository<Long, Message>>> repositoryFunctionMap = Map.of(
+                RepositoryType.MEMORY, InMemoryRepository::new,
+                RepositoryType.FILE, val -> {
+                    throw new RepositoryException("File repository is not supported for messages. Please set repository.type=DATABASE");
+                },
+                RepositoryType.DATABASE, val -> {
+                    String url = properties.getProperty("db.url");
+                    String user = properties.getProperty("db.user");
+                    String password = properties.getProperty("db.password");
+
+                    if (url == null || url.isBlank() || user == null || user.isBlank() || password == null || password.isBlank()) {
+                        throw new RepositoryException("Database configuration properties (url, user, password) are missing!");
+                    }
+                    return new MessageDbRepository(val, url, user, password);
+                }
+        );
+
+        Function<Validator<Message>, Repository<Long, Message>> factoryFunction = repositoryFunctionMap.get(type);
         if (factoryFunction == null) {
             throw new RepositoryException("Unknown repository type: " + type);
         }
