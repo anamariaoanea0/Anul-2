@@ -1,5 +1,6 @@
 package app;
 
+import controller.LoginController;
 import controller.MainController;
 import controller.MessageAlert;
 import domain.*;
@@ -52,7 +53,22 @@ public class SocialNetworkApplication extends Application {
             RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
             MessageService messageService = new MessageService(userRepo, friendshipRepo, messageRepo, executor);
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/main-view.fxml"));
+//            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/main-view.fxml"));
+//            Scene scene = new Scene(loader.load());
+//
+//            var css = getClass().getResource("/style.css");
+//            if (css != null) {
+//                scene.getStylesheets().add(css.toExternalForm());
+//            }
+//
+//            MainController mainController = loader.getController();
+//            mainController.setServices(userService, friendshipService, friendRequestService, raportService);
+//
+//            primaryStage.setTitle("Social Network");
+//            primaryStage.setScene(scene);
+//            primaryStage.show();
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/login-view.fxml"));
             Scene scene = new Scene(loader.load());
 
             var css = getClass().getResource("/style.css");
@@ -60,10 +76,10 @@ public class SocialNetworkApplication extends Application {
                 scene.getStylesheets().add(css.toExternalForm());
             }
 
-            MainController mainController = loader.getController();
-            mainController.setServices(userService, friendshipService, friendRequestService, raportService);
+            LoginController loginController = loader.getController();
+            loginController.setServices(userService, friendshipService, friendRequestService, messageService);
 
-            primaryStage.setTitle("Social Network");
+            primaryStage.setTitle("Social Network - Login");
             primaryStage.setScene(scene);
             primaryStage.show();
 

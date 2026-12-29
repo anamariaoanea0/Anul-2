@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane prefHeight="580.0" prefWidth="860.0" stylesheets="@../style.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.UserWindowController">
+    <padding>
+        <Insets bottom="12.0" left="15.0" right="15.0" top="12.0"/>
+    </padding>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <padding>
+                <Insets bottom="10.0"/>
+            </padding>
+            <Label fx:id="headerLabel" style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Welcome"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Friends">
+                <fx:include fx:id="friendsTab" source="friends-tab.fxml"/>
+            </Tab>
+            <Tab fx:id="requestsTabHeader" text="Friend Requests">
+                <fx:include fx:id="requestsTab" source="requests-tab.fxml"/>
+            </Tab>
+            <Tab text="Chat">
+                <fx:include fx:id="chatTab" source="chat-tab.fxml"/>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

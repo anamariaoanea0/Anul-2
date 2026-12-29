@@ -44,3 +44,21 @@
 .dialog-pane {
     -fx-background-color: #f4f6f9;
 }
+
+.chat-header {
+    -fx-font-weight: bold;
+    -fx-text-fill: #2b579a;
+    -fx-font-size: 11px;
+}
+
+.chat-header-failed {
+    -fx-font-weight: bold;
+    -fx-text-fill: #c62828;
+    -fx-font-size: 11px;
+}
+
+.chat-reply-info {
+    -fx-font-style: italic;
+    -fx-text-fill: #555555;
+    -fx-font-size: 11px;
+}
