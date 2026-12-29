@@ -2,31 +2,24 @@ package app;
 
 import controller.MainController;
 import controller.MessageAlert;
-import domain.FriendRequest;
-import domain.Friendship;
-import domain.Tuple;
-import domain.User;
+import domain.*;
 import factory.RepositoryFactory;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import repository.Repository;
-import service.FriendRequestService;
-import service.FriendshipService;
-import service.RaportService;
-import service.UserService;
-import validator.FriendRequestValidator;
-import validator.FriendshipValidator;
-import validator.RepositoryException;
-import validator.UserValidator;
-import validator.ValidationException;
-import validator.Validator;
+import service.*;
+import validator.*;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * JavaFX entry point for the Social Network GUI application.
  */
 public class SocialNetworkApplication extends Application {
+    private ExecutorService executor;
 
     @Override
     public void start(Stage primaryStage) {
@@ -40,19 +33,24 @@ public class SocialNetworkApplication extends Application {
                 }
             };
 
+            executor = Executors.newFixedThreadPool(4);
+
             Validator<User> userValidator = baseUserValidator.andThen(strictNameValidator);
             Validator<Friendship> friendshipValidator = new FriendshipValidator();
             Validator<FriendRequest> requestValidator = new FriendRequestValidator();
+            Validator<Message> messageValidator = new MessageValidator();
 
             RepositoryFactory factory = RepositoryFactory.getInstance();
             Repository<Long, User> userRepo = factory.createUserRepository(userValidator);
             Repository<Tuple<Long, Long>, Friendship> friendshipRepo = factory.createFriendshipRepository(friendshipValidator);
             Repository<Long, FriendRequest> requestRepo = factory.createFriendRequestRepository(requestValidator);
+            Repository<Long, Message> messageRepo = factory.createMessageRepository(messageValidator);
 
             UserService userService = new UserService(userRepo, friendshipRepo);
             FriendshipService friendshipService = new FriendshipService(userRepo, friendshipRepo);
             FriendRequestService friendRequestService = new FriendRequestService(userRepo, friendshipRepo, requestRepo, friendshipService);
             RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
+            MessageService messageService = new MessageService(userRepo, friendshipRepo, messageRepo, executor);
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/main-view.fxml"));
             Scene scene = new Scene(loader.load());
@@ -73,6 +71,16 @@ public class SocialNetworkApplication extends Application {
             MessageAlert.error(null, "Database / Configuration Error", e.getMessage());
         } catch (Exception e) {
             MessageAlert.error(null, "Startup Error", "Failed to launch application: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Shuts down the shared ExecutorService when the JavaFX application stops.
+     */
+    @Override
+    public void stop() {
+        if (executor != null) {
+            executor.shutdown();
         }
     }
 

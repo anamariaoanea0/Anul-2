@@ -16,6 +16,9 @@ import util.observer.Observable;
 import util.observer.Observer;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+
 /**
  * Service class for managing chat messages and enforcing messaging business rules.
  */
@@ -24,6 +27,7 @@ public class MessageService implements Observable<MessageEvent> {
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepo;
     private final Repository<Long, Message> messageRepo;
     private final List<Observer<MessageEvent>> observers = new CopyOnWriteArrayList<>();
+    private final ExecutorService executor;
 
     /**
      * Constructs a new MessageService.
@@ -31,11 +35,13 @@ public class MessageService implements Observable<MessageEvent> {
      * @param userRepo repository for users
      * @param friendshipRepo repository for friendships
      * @param messageRepo repository for messages
+     * @param executor the shared ExecutorService used for asynchronous message sending
      */
-    public MessageService(Repository<Long, User> userRepo, Repository<Tuple<Long, Long>, Friendship> friendshipRepo, Repository<Long, Message> messageRepo) {
+    public MessageService(Repository<Long, User> userRepo, Repository<Tuple<Long, Long>, Friendship> friendshipRepo, Repository<Long, Message> messageRepo, ExecutorService executor) {
         this.userRepo = userRepo;
         this.friendshipRepo = friendshipRepo;
         this.messageRepo = messageRepo;
+        this.executor = executor;
     }
 
     /**
@@ -142,6 +148,28 @@ public class MessageService implements Observable<MessageEvent> {
     @Override
     public void notifyObservers(MessageEvent event) {
         observers.forEach(observer -> observer.update(event));
+    }
+
+    /**
+     * Asynchronously sends a message after a simulated 3-second delay,
+     * without blocking the JavaFX Application Thread.
+     *
+     * @param fromId the ID of the sender
+     * @param toIds the list of recipient user IDs
+     * @param text the message content
+     * @param replyToId the ID of the message being replied to, or null
+     * @return a CompletableFuture that completes with the saved Message entity
+     */
+    public CompletableFuture<Message> sendMessageAsync(Long fromId, List<Long> toIds, String text, Long replyToId) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ServiceException("Message sending was interrupted!");
+            }
+            return sendMessage(fromId, toIds, text, replyToId);
+        }, executor);
     }
 
 }
