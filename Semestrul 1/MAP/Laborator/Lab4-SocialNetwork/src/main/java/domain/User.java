@@ -9,6 +9,8 @@ public class User extends Entity<Long>{
     private String firstName;
     private String lastName;
     private int age;
+    private String username;
+    private String password;
 
     /**
      * Constructs a new User without a specified entity ID.
@@ -23,6 +25,8 @@ public class User extends Entity<Long>{
         this.firstName = firstName;
         this.lastName = lastName;
         this.age = age;
+        this.username="";
+        this.password="";
     }
 
     /**
@@ -39,6 +43,40 @@ public class User extends Entity<Long>{
         this.firstName = firstName;
         this.lastName = lastName;
         this.age = age;
+        this.username="";
+        this.password="";
+    }
+
+    /**
+     * Constructs a new User with authentication credentials and without a specified entity ID.
+     *
+     * @param firstName the user's first name
+     * @param lastName the user's last name
+     * @param age the user's age
+     * @param username the user's unique username
+     * @param password the user's password
+     */
+    public User(String firstName, String lastName, int age, String username, String password) {
+        this(null, firstName, lastName, age, username, password);
+    }
+
+    /**
+     * Constructs a new User with a specified entity ID and authentication credentials.
+     *
+     * @param id the unique identifier of the user
+     * @param firstName the user's first name
+     * @param lastName the user's last name
+     * @param age the user's age
+     * @param username the user's unique username
+     * @param password the user's password
+     */
+    public User(Long id, String firstName, String lastName, int age, String username, String password) {
+        super.setId(id);
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.age = age;
+        this.username = username;
+        this.password = password;
     }
 
     /**
@@ -93,6 +131,42 @@ public class User extends Entity<Long>{
      */
     public void setAge(int newAge) {
         this.age = newAge;
+    }
+
+    /**
+     * Retrieves the unique username of the user.
+     *
+     * @return the username
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /**
+     * Updates the username of the user.
+     *
+     * @param username the new username to be set
+     */
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    /**
+     * Retrieves the password of the user.
+     *
+     * @return the password
+     */
+    public String getPassword() {
+        return password;
+    }
+
+    /**
+     * Updates the password of the user.
+     *
+     * @param password the new password to be set
+     */
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     /**

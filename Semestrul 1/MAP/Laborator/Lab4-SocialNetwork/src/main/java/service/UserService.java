@@ -5,6 +5,7 @@ import domain.Tuple;
 import domain.User;
 import repository.PagingRepository;
 import repository.Repository;
+import repository.UserDbRepository;
 import util.observer.NetworkChangeEvent;
 import util.observer.Observable;
 import util.observer.Observer;
@@ -161,5 +162,36 @@ public class UserService implements Observable<NetworkChangeEvent> {
     @Override
     public void notifyObservers(NetworkChangeEvent event) {
         observers.forEach(observer -> observer.update(event));
+    }
+
+    /**
+     * Authenticates a user based on username and password.
+     *
+     * @param username the user's username
+     * @param password the user's password
+     * @return the authenticated User entity
+     * @throws ServiceException if credentials are empty or invalid
+     */
+    public User authenticate(String username, String password) {
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new ServiceException("Username and password cannot be empty!");
+        }
+
+        Optional<User> foundUser;
+        if (userRepo instanceof UserDbRepository dbRepo) {
+            foundUser = dbRepo.findByUsername(username.trim());
+        } else {
+            foundUser = StreamSupport.stream(userRepo.findAll().spliterator(), false)
+                    .filter(u -> username.trim().equals(u.getUsername()))
+                    .findFirst();
+        }
+
+        User user = foundUser.orElseThrow(() -> new ServiceException("Invalid username or password!"));
+
+        if (!password.equals(user.getPassword())) {
+            throw new ServiceException("Invalid username or password!");
+        }
+
+        return user;
     }
 }
